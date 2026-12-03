@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { cn } from "../../../lib/utils";
 
 const COLOR_STYLES = {
@@ -17,7 +18,7 @@ type StatWidgetProps = {
   className: string;
 };
 
-export function StatWidget({
+export const StatWidget = memo(function StatWidget({
   className,
   color,
   image,
@@ -43,4 +44,4 @@ export function StatWidget({
       </div>
     </div>
   );
-}
+});

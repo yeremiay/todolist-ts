@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { cn } from "../lib/utils";
 
 type CheckboxProps = {
@@ -5,7 +6,7 @@ type CheckboxProps = {
   onClick: () => void;
 }
 
-export function Checkbox({isCompleted, onClick}: CheckboxProps) {
+export const Checkbox = memo(function Checkbox({isCompleted, onClick}: CheckboxProps) {
   console.log("CHECKBOX GOT RENDERED");
 
   return(
@@ -18,3 +19,4 @@ export function Checkbox({isCompleted, onClick}: CheckboxProps) {
     />
   )
 }
+)

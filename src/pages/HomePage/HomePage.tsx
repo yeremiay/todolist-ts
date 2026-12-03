@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import iconTask from "@/assets/images/icon-task.svg";
 import iconActive from "@/assets/images/icon-active.svg";
@@ -32,12 +32,14 @@ const statuses = [
 export function HomePage() {
   console.log("HomePage GOT RENDERED");
   const [selectedSegment, setSelectedSegment] = useState(Number(Status.ALL));
-  const [inputValue, setInputValue] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
 
-  const handleOnSelectSegment = (index: number) => {
-    setSelectedSegment(index);
-  };
+  const handleOnSelectSegment = useCallback(
+    (index: number) => {
+      setSelectedSegment(index);
+    },
+    [],
+  );
 
   const getTaskByStatus = () => {
     const allTasks = tasks.length;
@@ -54,8 +56,6 @@ export function HomePage() {
 
   const getVisibleTask = () => {
     switch (selectedSegment) {
-      case Status.ALL:
-        return tasks;
       case Status.ACTIVE:
         return tasks.filter((task) => !task.isCompleted);
       case Status.COMPLETED:
@@ -65,25 +65,13 @@ export function HomePage() {
     }
   };
 
-  const handleChangeOnInputControl = (value: string) => {
-    setInputValue(value);
-  };
+  const handleAddOnInputControl = useCallback((newTaskName: string) => {
+    const newTask = new Task(newTaskName);
 
-  const handleAddOnInputControl = () => {
-    const currentInputValue = inputValue;
-
-    if (currentInputValue.trim().length <= 0) {
-      alert("Task Name can not be Empty!");
-      return;
-    }
-
-    const newTask = new Task(currentInputValue);
-
-    setInputValue("");
     setTasks((prevTasks) => [...prevTasks, newTask]);
-  };
+  }, []);
 
-  const handleCheckboxCheck = (targetId: number) => {
+  const handleCheckboxCheck = useCallback((targetId: number) => {
     setTasks((prevTasks) =>
       prevTasks.map((task) => {
         if (task.id === targetId) {
@@ -93,26 +81,26 @@ export function HomePage() {
         return task;
       }),
     );
-  };
+  }, []);
 
-  const handleEditedTaskOnTaskitem = (
-    targetId: number,
-    newTaskName: string,
-  ) => {
-    setTasks((prevState) =>
-      prevState.map((task) => {
-        if (task.id === targetId) {
-          return { ...task, name: newTaskName };
-        }
+  const handleEditedTaskOnTaskitem = useCallback(
+    (targetId: number, newTaskName: string) => {
+      setTasks((prevState) =>
+        prevState.map((task) => {
+          if (task.id === targetId) {
+            return { ...task, name: newTaskName };
+          }
 
-        return task;
-      }),
-    );
-  };
+          return task;
+        }),
+      );
+    },
+    [],
+  );
 
-  const handleDeleteOnTaskItem = (targetId: number) => {
+  const handleDeleteOnTaskItem = useCallback((targetId: number) => {
     setTasks((prevState) => prevState.filter((task) => task.id !== targetId));
-  };
+  }, []);
 
   const counts = getTaskByStatus();
 
@@ -150,12 +138,7 @@ export function HomePage() {
                 className="flex-1"
               />
             </div>
-            <InputControl
-              className="py-2.5"
-              value={inputValue}
-              onAdd={handleAddOnInputControl}
-              onChangeValue={handleChangeOnInputControl}
-            />
+            <InputControl className="py-2.5" onAdd={handleAddOnInputControl} />
           </div>
         }
         body={
@@ -180,13 +163,12 @@ export function HomePage() {
                       return (
                         <TaskItem
                           key={id}
+                          id={id}
                           taskName={name}
                           isCompleted={isCompleted}
-                          onChecked={() => handleCheckboxCheck(id)}
-                          onDeleteTask={() => handleDeleteOnTaskItem(id)}
-                          onEditTask={(newTaskName) =>
-                            handleEditedTaskOnTaskitem(id, newTaskName)
-                          }
+                          onChecked={handleCheckboxCheck}
+                          onDeleteTask={handleDeleteOnTaskItem}
+                          onEditTask={handleEditedTaskOnTaskitem}
                         />
                       );
                     })}

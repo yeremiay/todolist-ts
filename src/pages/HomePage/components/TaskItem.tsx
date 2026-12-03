@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button } from "../../../components/Button";
 import { Checkbox } from "../../../components/Checkbox";
 import { cn } from "../../../lib/utils";
@@ -11,12 +11,14 @@ import iconCancel from "@/assets/images/icon-x.svg";
 type TaskItemProps = {
   taskName: string;
   isCompleted: boolean;
-  onChecked: () => void;
-  onDeleteTask: () => void;
-  onEditTask: (s: string) => void;
+  id: number;
+  onChecked: (id: number) => void;
+  onDeleteTask: (id: number) => void;
+  onEditTask: (id: number, s: string) => void;
 };
 
-export function TaskItem({
+export const TaskItem = memo(function TaskItem({
+  id,
   taskName,
   isCompleted,
   onChecked,
@@ -43,7 +45,7 @@ export function TaskItem({
       return;
     }
 
-    onEditTask(newTaskName);
+    onEditTask(id, newTaskName);
     handleToggleEdit();
   };
 
@@ -54,7 +56,7 @@ export function TaskItem({
         isCompleted && "line-through bg-surface",
       )}
     >
-      <Checkbox onClick={onChecked} isCompleted={isCompleted} />
+      <Checkbox onClick={() => onChecked(id)} isCompleted={isCompleted} />
       {isEdited ? (
         <input
           type="text"
@@ -79,7 +81,7 @@ export function TaskItem({
         </Button>
         <Button
           className="flex justify-center items-center"
-          onClick={isEdited ? handleToggleEdit : onDeleteTask}
+          onClick={isEdited ? handleToggleEdit : () => onDeleteTask(id)}
         >
           <img
             src={isEdited ? iconCancel : iconDelete}
@@ -89,4 +91,4 @@ export function TaskItem({
       </div>
     </div>
   );
-}
+});

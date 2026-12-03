@@ -1,5 +1,6 @@
 import type React from "react";
 import { cn } from "../lib/utils";
+import { memo } from "react";
 
 type SegmentedControlProps = {
   segments: string[];
@@ -7,7 +8,7 @@ type SegmentedControlProps = {
   onSelectSegment: (index: number) => void;
 };
 
-export function SegmentedControl({
+export const SegmentedControl = memo(function SegmentedControl({
   segments,
   selectedSegment,
   onSelectSegment,
@@ -37,4 +38,4 @@ export function SegmentedControl({
       })}
     </div>
   );
-}
+});

@@ -3,33 +3,42 @@ import iconAdd from "@/assets/images/icon-add.svg";
 
 import { Button } from "../../../components/Button";
 import { cn } from "../../../lib/utils";
+import { memo, useState } from "react";
 
 type InputControlProps = {
   className: string;
-  value: string;
-  onChangeValue: (value: string) => void;
-  onAdd: () => void;
+  onAdd: (s: string) => void;
 };
 
-export function InputControl({
+export const InputControl = memo(function InputControl({
   className,
-  value,
-  onChangeValue,
   onAdd,
 }: InputControlProps) {
   console.log("InputControl GOT RENDERED");
+
+  const [value, setValue] = useState("");
+  const valueTrim = value.trim();
+
   const handleChangeOnInput = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChangeValue(event.currentTarget.value);
+    setValue(event.currentTarget.value);
   };
 
   const handleOnSubmitForm = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onAdd();
-  }
+    if (valueTrim.length <= 0) {
+      alert("Task name can not be Empty!");
+      return;
+    }
+
+    onAdd(valueTrim);
+    setValue("");
+  };
 
   return (
-    <form className={cn("flex justify-between", className)} onSubmit={handleOnSubmitForm}>
-    {/* <div className={cn("flex justify-between", className)}> */}
+    <form
+      className={cn("flex justify-between", className)}
+      onSubmit={handleOnSubmitForm}
+    >
       <div className="py-2 pr-1 flex grow items-center gap-3">
         <img className="grow-0 w-4.5 h-4.5" alt="Icon Pen" src={iconPen} />
         <input
@@ -46,12 +55,10 @@ export function InputControl({
           "flex items-center justify-center py-1.5 px-2.5 grow-0 shrink-0 rounded-lg bg-surface-muted text-disabled",
           value.length > 0 && "text-white bg-ink",
         )}
-        // onClick={onAdd}
       >
         <img className="mr-1.5" src={iconAdd} alt="Add Task Icon" />
         Add
       </Button>
-    {/* </div> */}
     </form>
   );
-}
+});
