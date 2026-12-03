@@ -12,8 +12,8 @@ import { StatWidget } from "./components/StatWidget";
 import { Panel } from "../../components/Panel";
 import { InputControl } from "./components/InputControl";
 import { cn } from "../../lib/utils";
-import { Task } from "../../model/Task";
 import { TaskItem } from "./components/TaskItem";
+import { useTasks } from "../../hooks/useTasks";
 
 const PANEL_BODY_HEIGHT = "h-83.75";
 
@@ -32,7 +32,7 @@ const statuses = [
 export function HomePage() {
   console.log("HomePage GOT RENDERED");
   const [selectedSegment, setSelectedSegment] = useState(Number(Status.ALL));
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const { tasks, counts, addTask, toggleTask, editTask, deleteTask } = useTasks();
 
   const handleOnSelectSegment = useCallback(
     (index: number) => {
@@ -40,19 +40,6 @@ export function HomePage() {
     },
     [],
   );
-
-  const getTaskByStatus = () => {
-    const allTasks = tasks.length;
-    const activeTask = tasks.filter((task) => !task.isCompleted).length;
-
-    const completedTask = allTasks - activeTask;
-
-    return {
-      [Status.ALL]: allTasks,
-      [Status.ACTIVE]: activeTask,
-      [Status.COMPLETED]: completedTask,
-    };
-  };
 
   const getVisibleTask = () => {
     switch (selectedSegment) {
@@ -64,45 +51,6 @@ export function HomePage() {
         return tasks;
     }
   };
-
-  const handleAddOnInputControl = useCallback((newTaskName: string) => {
-    const newTask = new Task(newTaskName);
-
-    setTasks((prevTasks) => [...prevTasks, newTask]);
-  }, []);
-
-  const handleCheckboxCheck = useCallback((targetId: number) => {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) => {
-        if (task.id === targetId) {
-          return { ...task, isCompleted: !task.isCompleted };
-        }
-
-        return task;
-      }),
-    );
-  }, []);
-
-  const handleEditedTaskOnTaskitem = useCallback(
-    (targetId: number, newTaskName: string) => {
-      setTasks((prevState) =>
-        prevState.map((task) => {
-          if (task.id === targetId) {
-            return { ...task, name: newTaskName };
-          }
-
-          return task;
-        }),
-      );
-    },
-    [],
-  );
-
-  const handleDeleteOnTaskItem = useCallback((targetId: number) => {
-    setTasks((prevState) => prevState.filter((task) => task.id !== targetId));
-  }, []);
-
-  const counts = getTaskByStatus();
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-canvas">
@@ -138,7 +86,7 @@ export function HomePage() {
                 className="flex-1"
               />
             </div>
-            <InputControl className="py-2.5" onAdd={handleAddOnInputControl} />
+            <InputControl className="py-2.5" onAdd={addTask} />
           </div>
         }
         body={
@@ -166,9 +114,9 @@ export function HomePage() {
                           id={id}
                           taskName={name}
                           isCompleted={isCompleted}
-                          onChecked={handleCheckboxCheck}
-                          onDeleteTask={handleDeleteOnTaskItem}
-                          onEditTask={handleEditedTaskOnTaskitem}
+                          onChecked={toggleTask}
+                          onDeleteTask={deleteTask}
+                          onEditTask={editTask}
                         />
                       );
                     })}

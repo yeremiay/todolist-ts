@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { Button } from "../../../components/Button";
 import { Checkbox } from "../../../components/Checkbox";
 import { cn } from "../../../lib/utils";
@@ -49,6 +49,14 @@ export const TaskItem = memo(function TaskItem({
     handleToggleEdit();
   };
 
+  const handleChecked = useCallback(() => {
+    onChecked(id);
+  }, [onChecked, id]);
+
+  const handleDeleteTask = useCallback(() => {
+    onDeleteTask(id);
+  }, [onDeleteTask, id]);
+
   return (
     <div
       className={cn(
@@ -56,7 +64,7 @@ export const TaskItem = memo(function TaskItem({
         isCompleted && "line-through bg-surface",
       )}
     >
-      <Checkbox onClick={() => onChecked(id)} isCompleted={isCompleted} />
+      <Checkbox onChange={handleChecked} isCompleted={isCompleted} />
       {isEdited ? (
         <input
           type="text"
@@ -81,7 +89,7 @@ export const TaskItem = memo(function TaskItem({
         </Button>
         <Button
           className="flex justify-center items-center"
-          onClick={isEdited ? handleToggleEdit : () => onDeleteTask(id)}
+          onClick={isEdited ? handleToggleEdit : handleDeleteTask }
         >
           <img
             src={isEdited ? iconCancel : iconDelete}
