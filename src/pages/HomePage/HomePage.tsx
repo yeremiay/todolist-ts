@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import iconTask from "@/assets/images/icon-task.svg";
 import iconActive from "@/assets/images/icon-active.svg";
@@ -14,6 +14,7 @@ import { InputControl } from "./components/InputControl";
 import { cn } from "../../lib/utils";
 import { TaskItem } from "./components/TaskItem";
 import { useTasks } from "../../hooks/useTasks";
+import { Task } from "../../model/Task";
 
 const PANEL_BODY_HEIGHT = "h-83.75";
 
@@ -41,16 +42,25 @@ export function HomePage() {
     [],
   );
 
-  const getVisibleTask = () => {
-    switch (selectedSegment) {
-      case Status.ACTIVE:
-        return tasks.filter((task) => !task.isCompleted);
-      case Status.COMPLETED:
-        return tasks.filter((task) => task.isCompleted);
-      default:
-        return tasks;
-    }
-  };
+  const tasksByStatus = useMemo(() => {
+    return tasks.reduce<Record<number, Task[]>>(
+      (acc, task) => {
+        acc[Status.ALL].push(task);
+
+        if (task.isCompleted) {
+          acc[Status.COMPLETED].push(task);
+        } else {
+          acc[Status.ACTIVE].push(task);
+        }
+
+        return acc;
+      },
+      { [Status.ALL]: [], [Status.ACTIVE]: [], [Status.COMPLETED]: [] },
+    );
+  }, [tasks]);
+
+  const visibleTask = tasksByStatus[selectedSegment];
+  const hasTasks = tasksByStatus[Status.ALL].length > 0;
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-canvas">
@@ -100,14 +110,14 @@ export function HomePage() {
                 />
               }
               body={
-                tasks.length > 0 ? (
+                hasTasks ? (
                   <div
                     className={cn(
                       "flex flex-col gap-2.5 overflow-y-scroll",
                       PANEL_BODY_HEIGHT,
                     )}
                   >
-                    {getVisibleTask().map(({ id, name, isCompleted }) => {
+                    {visibleTask.map(({ id, name, isCompleted }) => {
                       return (
                         <TaskItem
                           key={id}

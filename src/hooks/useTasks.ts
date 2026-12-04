@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Status } from "../pages/HomePage/constant";
 import { Task } from "../model/Task";
 
@@ -6,7 +6,7 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const addTask = useCallback((name: string) => {
-    const newTask = new Task(name);
+    const newTask = new Task({name});
     setTasks((prev) => [...prev, newTask]);
   }, []);
 
@@ -32,11 +32,13 @@ export function useTasks() {
 
   const active = tasks.filter((task) => !task.isCompleted).length;
 
-  const counts = {
-    [Status.ALL]: tasks.length,
-    [Status.ACTIVE]: active,
-    [Status.COMPLETED]: tasks.length - active,
-  };
+  const counts = useMemo(() => {
+    return {
+      [Status.ALL]: tasks.length,
+      [Status.ACTIVE]: active,
+      [Status.COMPLETED]: tasks.length - active,
+    }
+  }, [tasks.length, active]);
 
   return { tasks, counts, addTask, toggleTask, editTask, deleteTask };
 }
