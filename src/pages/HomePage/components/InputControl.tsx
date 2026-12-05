@@ -14,8 +14,6 @@ export const InputControl = memo(function InputControl({
   className,
   onAdd,
 }: InputControlProps) {
-  console.log("InputControl GOT RENDERED");
-
   const [value, setValue] = useState("");
   const valueTrim = value.trim();
 

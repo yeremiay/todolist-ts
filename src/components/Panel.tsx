@@ -6,8 +6,6 @@ type PanelProps = {
 }
 
 export function Panel({header, body}: PanelProps) {
-  console.log("PANEL GOT RENDERED");
-
   return(
       <div className="rounded-2xl border border-border-subtle bg-white">
         <div className="p-2.75 border-b border-b-border-subtle">

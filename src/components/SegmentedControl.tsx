@@ -13,7 +13,6 @@ export const SegmentedControl = memo(function SegmentedControl({
   selectedSegment,
   onSelectSegment,
 }: SegmentedControlProps) {
-  console.log("SEGMENTEDCONTROL GOT RENDERED");
   const handleClickSegment = (event: React.MouseEvent<HTMLButtonElement>) => {
     const index = Number(event.currentTarget.dataset.index);
     onSelectSegment(index);

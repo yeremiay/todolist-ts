@@ -1,8 +1,6 @@
 import { cn } from "../lib/utils";
 
-export function Button({className, ...props}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  console.log("BUTTON GOT RENDERED");
-  
+export function Button({className, ...props}: React.ButtonHTMLAttributes<HTMLButtonElement>) {  
   return (
     <button
       className={cn(className, "text-base font-medium cursor-pointer")}

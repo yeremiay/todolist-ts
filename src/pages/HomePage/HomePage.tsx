@@ -31,7 +31,6 @@ const statuses = [
 ];
 
 export function HomePage() {
-  console.log("HomePage GOT RENDERED");
   const [selectedSegment, setSelectedSegment] = useState(Number(Status.ALL));
   const { tasks, counts, addTask, toggleTask, editTask, deleteTask } = useTasks();
 

@@ -7,8 +7,6 @@ type CheckboxProps = {
 }
 
 export const Checkbox = memo(function Checkbox({isCompleted, onChange}: CheckboxProps) {
-  console.log("CHECKBOX GOT RENDERED");
-
   return(
     <label className="flex">
       <input 

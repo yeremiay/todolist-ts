@@ -25,7 +25,6 @@ export const TaskItem = memo(function TaskItem({
   onDeleteTask,
   onEditTask,
 }: TaskItemProps) {
-  console.log("TaskItem GOT RENDERED");
   const [isEdited, setIsEdited] = useState(false);
   const [newTaskName, setNewTaskName] = useState(taskName);
 

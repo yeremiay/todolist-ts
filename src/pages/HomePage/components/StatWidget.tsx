@@ -27,7 +27,6 @@ export const StatWidget = memo(function StatWidget({
   value,
   ...props
 }: StatWidgetProps) {
-  console.log("StatWidget GOT RENDERED");
   return (
     <div
       className={cn(
